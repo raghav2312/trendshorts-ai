@@ -1,0 +1,10 @@
+﻿.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+*.pyc
+monitoring/*.db
+monitoring/*.db-*
+monitoring/*.jsonl
+*.log
