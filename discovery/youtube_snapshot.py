@@ -6,7 +6,7 @@ import json
 from datetime import datetime, timezone
 from pathlib import Path
 
-from integrations.youtube_client import get_popular_videos
+from discovery.youtube_client import get_popular_videos
 
 
 # Keep observations separate from our sample benchmark data.

@@ -5,7 +5,7 @@ import json
 from datetime import datetime, timezone
 from pathlib import Path
 
-from integrations.youtube_client import get_videos_by_ids
+from discovery.youtube_client import get_videos_by_ids
 
 
 # Resolve paths relative to the project, not the terminal.

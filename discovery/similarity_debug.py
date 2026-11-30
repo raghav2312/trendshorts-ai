@@ -3,7 +3,7 @@ from itertools import combinations
 
 from sentence_transformers import SentenceTransformer
 
-from integrations.category_ranker import get_ranked_videos
+from discovery.category_ranker import get_ranked_videos
 
 
 MODEL_NAME = "sentence-transformers/all-MiniLM-L6-v2"

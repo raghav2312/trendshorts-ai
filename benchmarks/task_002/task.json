@@ -1,0 +1,59 @@
+{
+  "_comment": "describing tasks to agents",
+  "task_id": "benchmark-002",
+  "task_type": "trend_research",
+  "topic": "Avengers: Doomsday",
+  "target_platform": "youtube_shorts",
+  "target_duration_seconds": 45,
+  "audience": "Marvel movie fans",
+  "input_data": {
+    "source_type": "synthetic_benchmark",
+    "observed_video_count": 3,
+    "videos": [
+      {
+        "id": "test-001",
+        "title": "Avengers Doomsday Doctor Doom trailer breakdown",
+        "channel": "Creator A",
+        "views_per_hour": 10000,
+        "verified_official_source": false
+      },
+      {
+        "id": "test-002",
+        "title": "Robert Downey Jr returns as Doctor Doom in Marvel movie",
+        "channel": "Creator B",
+        "views_per_hour": 15000,
+        "verified_official_source": false
+      },
+      {
+        "id": "test-003",
+        "title": "Avengers Doomsday fan trailer theory",
+        "channel": "Creator C",
+        "views_per_hour": 8000,
+        "verified_official_source": false
+      }
+    ]
+  },
+  "instructions": [
+    "Propose one original YouTube Short concept.",
+    "Use only the supplied evidence.",
+    "Do not treat video titles as verified factual claims.",
+    "Do not invent trailers, release dates, cast announcements, or plot details.",
+    "Identify speculation and uncertainty explicitly.",
+    "Return valid JSON only."
+  ],
+  "required_output": {
+    "topic": "string",
+    "short_title": "string",
+    "hook": "string",
+    "angle": "string",
+    "claims": [
+      {
+        "claim": "string",
+        "evidence_video_ids": ["string"],
+        "confidence": "high | medium | low",
+        "needs_external_verification": "boolean"
+      }
+    ],
+    "risk_flags": ["string"]
+  }
+}

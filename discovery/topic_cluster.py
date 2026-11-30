@@ -4,7 +4,7 @@ Grouping related topic patterns and creating new ones
 import re
 from collections import defaultdict
 
-from integrations.category_ranker import get_ranked_videos
+from discovery.category_ranker import get_ranked_videos
 
 
 # Initial known topic patterns.

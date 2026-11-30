@@ -81,7 +81,11 @@ def calculate_view_growth():
             "views_gained": views_gained,
             "elapsed_hours": round(elapsed_hours, 3),
             "views_per_hour": round(views_per_hour),
-            "url": latest["url"],
+            # Use the stored URL, or construct one from the video ID.
+            # This also supports synthetic test records without a URL.
+            "url": latest.get("url") or (
+                f"https://www.youtube.com/watch?v={video_id}"
+            ),
             "channel": latest.get("channel", ""),
         })
 

@@ -1,7 +1,7 @@
 """
 Introducing categories; and filtering out music as shorts cannot be made on those vids. Later we'll integrate video caategory lists using youtube's api
 """
-from integrations.trend_analyzer import calculate_view_growth
+from discovery.trend_analyzer import calculate_view_growth
 
 
 # YouTube video category IDs.

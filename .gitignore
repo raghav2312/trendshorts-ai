@@ -1,11 +1,17 @@
 ﻿.env
 .env.*
 !.env.example
+
 .venv/
 __pycache__/
 *.pyc
+*.py[cod]
+.pytest_cache/
+
 monitoring/*.db
 monitoring/*.db-*
 monitoring/*.jsonl
 *.log
 data/snapshots/*.jsonl
+# Generated live research tasks
+data/live_tasks/
