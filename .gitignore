@@ -8,3 +8,4 @@ monitoring/*.db
 monitoring/*.db-*
 monitoring/*.jsonl
 *.log
+data/snapshots/*.jsonl
