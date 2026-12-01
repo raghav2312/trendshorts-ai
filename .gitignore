@@ -15,3 +15,5 @@ monitoring/*.jsonl
 data/snapshots/*.jsonl
 # Generated live research tasks
 data/live_tasks/
+# Local Python virtual environment
+.venv/
