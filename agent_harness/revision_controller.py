@@ -12,7 +12,11 @@ from copy import deepcopy
 from agent_harness.research_runner import execute_research_agent
 
 
-def execute_with_one_revision(task: dict, provider) -> dict:
+def execute_with_one_revision(
+    task: dict,
+    provider,
+    **runner_options,
+) -> dict:
     """
     Run an LLM research task with at most one revision.
 
@@ -21,7 +25,7 @@ def execute_with_one_revision(task: dict, provider) -> dict:
     """
 
     # Attempt 1: Generate and validate the original proposal.
-    first = execute_research_agent(task, provider)
+    first = execute_research_agent(task, provider, **runner_options)
 
     attempts = [first]
 
@@ -60,7 +64,12 @@ def execute_with_one_revision(task: dict, provider) -> dict:
     }
 
     # Attempt 2: Ask the provider to correct its output.
-    second = execute_research_agent(revised_task, provider)
+    # Revision: use the SAME validator and tracking label.
+    second = execute_research_agent(
+        revised_task,
+        provider,
+        **runner_options,
+    )
 
     attempts.append(second)
 

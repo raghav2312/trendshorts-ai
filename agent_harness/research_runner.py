@@ -67,6 +67,8 @@ def run_research_task(task: dict, agent_response: dict) -> dict:
 def execute_research_agent(
     task: dict,
     provider: LLMProvider,
+    validator=None,
+    agent_role: str = "trend_research",
 ) -> dict:
     """
     Invoke an LLM provider, validate its response, and log usage.
@@ -100,7 +102,7 @@ def execute_research_agent(
             task_id=task["task_id"],
             provider=type(provider).__name__,
             model="unknown",
-            agent_role="trend_research",
+            agent_role=agent_role,
             access_type="unknown",
             input_tokens=0,
             output_tokens=0,
@@ -150,7 +152,13 @@ def execute_research_agent(
         }
 
     # Validate the response schema and evidence references.
-    validation = run_research_task(
+    # Use the supplied validator for finance tasks.
+    # Existing TrendShorts calls keep using their original validator.
+    selected_validator = (
+        run_research_task if validator is None else validator
+    )
+
+    validation = selected_validator(
         task,
         response.content,
     )
@@ -198,7 +206,7 @@ def execute_research_agent(
         task_id=task["task_id"],
         provider=response.provider,
         model=response.model,
-        agent_role="trend_research",
+        agent_role=agent_role,
         access_type=(
             "mock" if response.provider == "mock" else "api"
         ),
