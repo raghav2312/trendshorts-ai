@@ -9,7 +9,8 @@ from dotenv import load_dotenv
 from openai import OpenAI
 
 from agent_harness.providers import LLMResponse
-from research.schemas import TrendResearchResult
+from finance.schemas import FinanceExtraction
+from finance.prompts import FINANCE_EXTRACTION_PROMPT
 
 
 # Load credentials from the local .env file.
@@ -50,46 +51,8 @@ class GroqResearchProvider:
         )
 
 
-        # Optional feedback from a previous validation attempt.
-        # The normal first attempt contains no feedback.
-        validation_feedback = task.get(
-            "_validation_feedback"
-        )
-
-        if validation_feedback:
-            # Keep the original task unchanged.
-            # Add the rejected proposal and specific error messages
-            # to the prompt for a single revision.
-            task_json = json.dumps(
-                {
-                    "original_task": {
-                        key: value
-                        for key, value in task.items()
-                        if key != "_validation_feedback"
-                    },
-                    "previous_attempt": validation_feedback.get(
-                        "previous_content"
-                    ),
-                    "validation_errors": validation_feedback.get(
-                        "errors"
-                    ),
-                    "revision_instructions": [
-                        "Revise the previous research proposal.",
-                        "Fix every listed validation error.",
-                        "Do not invent evidence or factual confirmations.",
-                        "Use only supplied video IDs.",
-                        "Mark unverified factual claims as "
-                        "requiring external verification.",
-                        "Keep the output in the required JSON schema.",
-                    ],
-                },
-                ensure_ascii=False,
-                sort_keys=True,
-            )
-
-
         # Derive the required output schema from Pydantic.
-        schema = TrendResearchResult.model_json_schema()
+        schema = FinanceExtraction.model_json_schema()
 
         start = time.perf_counter()
 
@@ -99,13 +62,7 @@ class GroqResearchProvider:
             messages=[
                 {
                     "role": "system",
-                    "content": (
-                        "You are a cautious YouTube trend "
-                        "research agent. Use only supplied "
-                        "evidence. Do not invent evidence IDs "
-                        "or present speculation as fact. "
-                        "Flag claims requiring verification."
-                    ),
+                    "content": FINANCE_EXTRACTION_PROMPT,
                 },
                 {
                     "role": "user",
@@ -115,12 +72,12 @@ class GroqResearchProvider:
             response_format={
                 "type": "json_schema",
                 "json_schema": {
-                    "name": "trend_research",
+                    "name": "finance_extraction",
                     "strict": True,
                     "schema": schema,
                 },
             },
-            max_completion_tokens=1200,
+            max_completion_tokens=2000,
         )
 
         duration = time.perf_counter() - start
@@ -130,10 +87,11 @@ class GroqResearchProvider:
 
         if not content:
             raise ValueError(
-                "Groq returned no research content."
+                "Groq returned no extraction content."
             )
 
-        research = json.loads(content)
+        # Decode the JSON response into a Python dictionary.
+        extraction = json.loads(content)
 
         # Read actual token counts reported by Groq.
         usage = response.usage
@@ -159,7 +117,7 @@ class GroqResearchProvider:
         return LLMResponse(
             provider="groq",
             model=self.model,
-            content=research,
+            content=extraction,
             input_tokens=input_tokens,
             output_tokens=output_tokens,
             cached_input_tokens=cached_tokens,

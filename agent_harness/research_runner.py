@@ -1,74 +1,26 @@
 """
-automates the evidence and schema based validation
+Execute an extraction provider, validate its response and record usage.
+
+The caller supplies the validator.
+This runner does not decide what makes a financial claim valid.
 """
-from agent_harness.providers import LLMProvider
-import json
+
 import time
-from pathlib import Path
-
-from pydantic import ValidationError
-
-from research.schemas import validate_research_output
-from research.evidence_validator import (
-    EvidenceValidationError,
-    validate_evidence,
-)
-
+from collections.abc import Callable
 from uuid import uuid4
 
+from agent_harness.providers import LLMProvider
 from agent_harness.usage_tracker import (
     initialize_database,
     record_usage,
 )
 
-# Resolve paths relative to the project root.
-PROJECT_ROOT = Path(__file__).resolve().parent.parent
-TASK_PATH = PROJECT_ROOT / "benchmarks" / "task_002" / "task.json"
-
-
-def run_research_task(task: dict, agent_response: dict) -> dict:
-    """
-    Execute the validation stages of one research benchmark.
-
-    A real LLM provider will eventually generate agent_response.
-    For now, we supply it directly to test our harness.
-    """
-
-    start = time.perf_counter()
-
-    try:
-        # Stage 1: Check the output's JSON structure.
-        validated_result = validate_research_output(
-            agent_response
-        )
-
-        # Stage 2: Verify evidence references and flags.
-        validate_evidence(validated_result, task)
-
-        status = "passed"
-        error = None
-
-    except (ValidationError, EvidenceValidationError) as exc:
-        status = "failed"
-        error = str(exc)
-
-    # Record execution duration even when validation fails.
-    duration = time.perf_counter() - start
-
-    return {
-        "task_id": task["task_id"],
-        "status": status,
-        "duration_seconds": round(duration, 6),
-        "error": error,
-    }
-
-
-
 def execute_research_agent(
     task: dict,
     provider: LLMProvider,
-    validator=None,
-    agent_role: str = "trend_research",
+    *,
+    validator: Callable[[dict, dict], dict],
+    agent_role: str = "finance_claim_check",
 ) -> dict:
     """
     Invoke an LLM provider, validate its response, and log usage.
@@ -154,11 +106,8 @@ def execute_research_agent(
     # Validate the response schema and evidence references.
     # Use the supplied validator for finance tasks.
     # Existing TrendShorts calls keep using their original validator.
-    selected_validator = (
-        run_research_task if validator is None else validator
-    )
-
-    validation = selected_validator(
+    # The caller explicitly chooses the validation rules.
+    validation = validator(
         task,
         response.content,
     )
@@ -237,22 +186,3 @@ def execute_research_agent(
         # This is useful even when evidence validation fails.
         "content": response.content,
     }
-
-
-
-
-if __name__ == "__main__":
-    from agent_harness.providers import MockResearchProvider
-
-    # Load the same benchmark specification for every provider.
-    with TASK_PATH.open("r", encoding="utf-8") as file:
-        task = json.load(file)
-
-    # Mock provider simulates the LLM without an API call.
-    provider = MockResearchProvider()
-
-    # Run the agent through the complete validation pipeline.
-    result = execute_research_agent(task, provider)
-
-    print("\nBENCHMARK 002 â€” AGENT HARNESS RUN\n")
-    print(json.dumps(result, indent=2))

@@ -5,7 +5,8 @@ import time
 from openai import OpenAI
 
 from agent_harness.providers import LLMResponse
-from research.schemas import TrendResearchResult
+from finance.schemas import FinanceExtraction
+from finance.prompts import FINANCE_EXTRACTION_PROMPT
 
 from dotenv import load_dotenv
 
@@ -29,11 +30,7 @@ class OpenAIResearchProvider:
         self.client = None
 
     def generate(self, task: dict) -> LLMResponse:
-        """
-        Send a standardized trend-research task to OpenAI.
-
-        Returns structured content and actual API token usage.
-        """
+        """Extract financial claims and return API-reported usage."""
 
         if self.client is None:
             # The SDK reads OPENAI_API_KEY from the environment.
@@ -54,23 +51,16 @@ class OpenAIResearchProvider:
 
         # Ask the LLM for a structured Pydantic response.
         # The API call is made only when generate() runs.
+        # Request finance extraction using our shared instructions.
+        # The serialized task also includes revision feedback when present.
         response = self.client.responses.parse(
             model=self.model,
-            instructions=(
-                "You are a cautious YouTube trend research agent. "
-                "Use only the supplied benchmark evidence. "
-                "Video titles are not proof that their claims are true. "
-                "Never invent video IDs or official announcements. "
-                "Mark claims requiring independent fact-checking "
-                "with needs_external_verification=true. "
-                "Return a research proposal matching the schema."
-            ),
+            instructions=FINANCE_EXTRACTION_PROMPT,
             input=task_json,
-            text_format=TrendResearchResult,
-            max_output_tokens=1200,
+            text_format=FinanceExtraction,
+            max_output_tokens=2000,
             store=False,
         )
-
         elapsed = time.perf_counter() - start
 
         if response.output_parsed is None:

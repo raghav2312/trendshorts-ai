@@ -1,102 +1,42 @@
 """
-Catpuring providers (agents) metadata for completing the task and tracking the token usage, latency, model name etc
+Shared interfaces for extraction providers.
+
+This module defines how providers communicate with the harness.
+Finance-specific prompts and mock responses belong elsewhere.
 """
+
 from dataclasses import dataclass, field
 from typing import Any, Protocol
 
 
 @dataclass
 class LLMResponse:
-    """
-    Standard response returned by every LLM provider.
-
-    Token counts are optional because some providers may
-    not expose all usage information.
-    """
+    """A provider's structured response and execution metadata."""
 
     provider: str
     model: str
     content: dict[str, Any]
 
+    # None means usage is unknown.
+    # Zero means we know no tokens were consumed.
     input_tokens: int | None = None
     output_tokens: int | None = None
     cached_input_tokens: int | None = None
 
     duration_seconds: float | None = None
+
+    # Each response gets its own metadata dictionary.
+    # This avoids sharing one mutable dictionary across responses.
     metadata: dict[str, Any] = field(default_factory=dict)
 
 
 class LLMProvider(Protocol):
     """
-    Common contract for OpenAI, Anthropic, Google, etc.
+    Describe the interface expected by the harness.
 
-    Each adapter must implement generate().
+    Any object with a compatible generate() method can act
+    as a provider. It does not need to inherit from this class.
     """
 
     def generate(self, task: dict[str, Any]) -> LLMResponse:
         ...
-
-
-class MockResearchProvider:
-    """
-    Simulated LLM provider for testing the harness.
-
-    It returns a fixed response without calling an API.
-    """
-
-    def generate(self, task: dict[str, Any]) -> LLMResponse:
-
-        # Use the benchmark topic and its supplied evidence.
-        videos = task["input_data"]["videos"]
-
-        # Identify titles that explicitly mention Doctor Doom.
-        matching_videos = [
-            video for video in videos
-            if "doctor doom" in video["title"].lower()
-        ]
-
-        # This mock requires at least one matching video.
-        # Real LLM adapters will handle arbitrary topics.
-        if not matching_videos:
-            raise ValueError(
-                "Mock provider requires Doctor Doom evidence."
-            )
-
-        evidence_ids = [
-            video["id"] for video in matching_videos
-        ]
-
-        response = {
-            "topic": task["topic"],
-            "short_title": "Why Doctor Doom Is Trending",
-            "hook": "Several creators are discussing Doctor Doom.",
-            "angle": (
-                "Explore the online discussion while clearly "
-                "distinguishing speculation from confirmed news."
-            ),
-            "claims": [
-                {
-                    "claim": (
-                        "Supplied video titles discuss Doctor Doom."
-                    ),
-                    "evidence_video_ids": evidence_ids,
-                    "confidence": "medium",
-                    "needs_external_verification": True,
-                }
-            ],
-            "risk_flags": [
-                "The supplied videos are not verified official sources."
-            ],
-        }
-
-        return LLMResponse(
-            provider="mock",
-            model="mock-research-v1",
-            content=response,
-
-            # No LLM tokens were actually processed.
-            input_tokens=0,
-            output_tokens=0,
-            cached_input_tokens=0,
-            duration_seconds=0.0,
-        )
