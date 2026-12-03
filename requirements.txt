@@ -1,24 +1,6 @@
-
-# Python 3.14.5
-
-# Backend and API
-fastapi==0.165.0
-uvicorn==0.55.0
-httpx==0.28.1
-
-# Data validation and configuration
+# Direct dependencies for the finance application and tests.
 pydantic==2.14.4
 python-dotenv==1.2.4
-
-# External API integrations
-requests==2.34.2
 openai==3.60.0
-tavily-python==0.8.5
-
-# Semantic search and embeddings
-numpy==2.4.6
-faiss-cpu==1.16.0
-sentence-transformers==6.3.0
-
-# Testing
+tzdata==2026.6
 pytest==9.2.0

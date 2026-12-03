@@ -17,3 +17,4 @@ data/snapshots/*.jsonl
 data/live_tasks/
 # Local Python virtual environment
 .venv/
+.venv-finance-check/
